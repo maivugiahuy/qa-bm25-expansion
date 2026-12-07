@@ -44,13 +44,27 @@ Use **Python 3.11** and **Java 17**. Both retrieval configurations run on CPU. P
 Run these commands from the repository root.
 
 ```powershell
-python -m pip install numpy scipy scikit-learn
+python -m pip install -r requirements.txt
 python -m scripts.evaluate_bm25_experiments
 python -m scripts.evaluate_bm25_expansion
 python -m scripts.evaluate_bm25_fields --idf-check
 python -m scripts.evaluate_medical_qa_expansion
 python -m scripts.benchmark_bm25f_latency --split test
 ```
+
+## Source files
+
+| File | Role |
+| --- | --- |
+| [evaluate_bm25_test.py](scripts/evaluate_bm25_test.py) | Reads ViHealthQA, normalizes text, and segments Vietnamese words with VnCoreNLP. Running it directly as a module evaluates the baseline BM25 on the test split. |
+| [evaluate_bm25_data_variants.py](scripts/evaluate_bm25_data_variants.py) | Compares preprocessing options on the development split and defines the shared rules for matching alternate spellings such as “vắc xin” and “vaccine”. |
+| [evaluate_bm25_experiments.py](scripts/evaluate_bm25_experiments.py) | Builds the BM25 index, selects hyperparameters and preprocessing on the development split, and evaluates the selected configuration on the test split. |
+| [evaluate_bm25_expansion.py](scripts/evaluate_bm25_expansion.py) | Implements **BM25 + TF-IDF score fusion**. It retrieves similar training answers, uses their questions to build reference vectors, and combines the normalized BM25 and cosine scores at 65% and 35%. |
+| [evaluate_bm25_fields.py](scripts/evaluate_bm25_fields.py) | Implements **BM25F with reference questions**. With `--idf-check`, it evaluates positive IDF and the controls on ViHealthQA. |
+| [evaluate_medical_qa_expansion.py](scripts/evaluate_medical_qa_expansion.py) | Creates the 50/50 split of Medical Vietnamese QA and evaluates both methods with the settings selected on ViHealthQA. |
+| [benchmark_bm25f_latency.py](scripts/benchmark_bm25f_latency.py) | Measures index build time and end-to-end query latency, including word segmentation, scoring, and top-10 selection. |
+
+Both methods use TF-IDF to find similar training answers during indexing. At query time, score fusion also computes cosine similarity with the reference questions, while BM25F scores the original passage and the reference questions as weighted fields.
 
 ## References
 

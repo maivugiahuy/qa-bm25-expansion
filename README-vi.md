@@ -49,7 +49,7 @@ Sau khi clone repo, chuẩn bị các tài nguyên cục bộ theo cấu trúc s
 Chạy các lệnh sau từ thư mục gốc.
 
 ```powershell
-python -m pip install numpy scipy scikit-learn
+python -m pip install -r requirements.txt
 python -m scripts.evaluate_bm25_experiments
 python -m scripts.evaluate_bm25_expansion
 python -m scripts.evaluate_bm25_fields --idf-check
@@ -66,6 +66,20 @@ Dữ liệu và kết quả chính có tại các đường dẫn sau.
 | [results/bm25_expansion_results.json](results/bm25_expansion_results.json) | Kết quả cộng điểm BM25 và TF-IDF trên ViHealthQA |
 | [results/bm25_fields_idf_check.json](results/bm25_fields_idf_check.json) | Kết quả BM25F và các cấu hình đối chứng về IDF |
 | [results/results_50.json](results/results_50.json) | Kết quả hai cấu hình trên Medical Vietnamese QA |
+
+## Giải thích các tệp mã nguồn
+
+| Tệp | Vai trò |
+| --- | --- |
+| [evaluate_bm25_test.py](scripts/evaluate_bm25_test.py) | Đọc ViHealthQA, chuẩn hóa văn bản và tách từ bằng VnCoreNLP. Chạy riêng tệp này dưới dạng module để đo BM25 cơ sở trên Test. |
+| [evaluate_bm25_data_variants.py](scripts/evaluate_bm25_data_variants.py) | So sánh các cách tiền xử lý trên Dev và định nghĩa quy tắc nhận diện những cách viết như “vắc xin” và “vaccine” để các script khác dùng chung. |
+| [evaluate_bm25_experiments.py](scripts/evaluate_bm25_experiments.py) | Xây chỉ mục BM25, chọn tham số và cách tiền xử lý trên Dev, rồi đánh giá cấu hình đã chọn trên Test. |
+| [evaluate_bm25_expansion.py](scripts/evaluate_bm25_expansion.py) | Triển khai **BM25 + điểm TF-IDF**. Tìm các đoạn Train tương tự, dùng câu hỏi đi kèm để lập vector tham khảo, rồi kết hợp điểm BM25 và cosine đã chuẩn hóa theo tỷ lệ 65% và 35%. |
+| [evaluate_bm25_fields.py](scripts/evaluate_bm25_fields.py) | Triển khai **BM25F với trường câu hỏi tham khảo**. Tham số `--idf-check` chạy cấu hình IDF dương và các đối chứng trên ViHealthQA. |
+| [evaluate_medical_qa_expansion.py](scripts/evaluate_medical_qa_expansion.py) | Chia Medical Vietnamese QA thành 50% Train và 50% Test, rồi đánh giá hai phương pháp với cấu hình đã chọn trên ViHealthQA. |
+| [benchmark_bm25f_latency.py](scripts/benchmark_bm25f_latency.py) | Đo thời gian xây chỉ mục và độ trễ từ câu hỏi thô tới top 10, gồm tách từ, tính điểm và chọn kết quả. |
+
+Cả hai phương pháp đều dùng TF-IDF để tìm các đoạn Train tương tự khi xây chỉ mục. Khi truy vấn, cách cộng điểm tính thêm cosine với các câu hỏi tham khảo, còn BM25F chấm đoạn gốc và câu hỏi tham khảo theo trọng số của từng trường.
 
 ## Tài liệu tham khảo
 
