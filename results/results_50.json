@@ -1,0 +1,33 @@
+{
+  "dataset": "Dqdung205/medical-vietnamese-qa",
+  "revision": "a86c207f99512f15601da81071c21d2abf53303a",
+  "seed": 419,
+  "train": 6797,
+  "test": 6797,
+  "unique_test_answers": 6615,
+  "protocol": "Group exact normalized questions and answers before splitting. One gold row per query; retain duplicate rows; ties follow source order.",
+  "parameters": {
+    "k1": 0.9,
+    "answer_b": 1,
+    "neighbors": 30,
+    "fusion_tfidf_weight": 0.35,
+    "bm25f_field_weight": 0.1,
+    "bm25f_field_b": 0.5
+  },
+  "results": {
+    "bm25_tfidf_fusion": {
+      "hit1_count": 2704,
+      "hit10_count": 4626,
+      "hit1": 0.3978225687803443,
+      "hit10": 0.6805943798734736,
+      "map": 0.4942842913602643
+    },
+    "bm25f_positive_idf": {
+      "hit1_count": 3059,
+      "hit10_count": 5072,
+      "hit1": 0.45005149330587024,
+      "hit10": 0.7462115639252611,
+      "map": 0.553046613096627
+    }
+  }
+}
