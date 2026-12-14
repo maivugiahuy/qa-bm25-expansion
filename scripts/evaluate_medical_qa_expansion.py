@@ -13,6 +13,7 @@ from scripts.evaluate_bm25_expansion import canonical
 from scripts.evaluate_bm25_experiments import BM25Index, Corpus, Features, feature_terms
 from scripts.evaluate_bm25_fields import length_norm, postings, read, scale_scores, write_json
 from scripts.evaluate_bm25_test import RESULTS, ROOT, segment
+from scripts.retrieval_metrics import single_gold_metrics
 
 
 DATA = ROOT / "data" / "medical-vietnamese-qa"
@@ -124,22 +125,27 @@ def main():
     print("Both expanded indexes ready", flush=True)
 
     fusion_ranks, bm25f_ranks = [], []
+    fusion_positive, bm25f_positive = [], []
     for start in range(0, n, BATCH):
         block = slice(start, start + BATCH)
         scores = (base.queries[block] @ base_weights).toarray()
         extra = (fusion_queries[block] @ fusion_index).toarray()
         fused = (1 - fusion_weight) * scale_scores(scores) + fusion_weight * scale_scores(extra)
         fusion_ranks.extend(gold_ranks(fused, start))
-        bm25f_ranks.extend(gold_ranks((bm25f_queries[block] @ bm25f_index).toarray(), start))
+        field_scores = (bm25f_queries[block] @ bm25f_index).toarray()
+        bm25f_ranks.extend(gold_ranks(field_scores, start))
+        fusion_positive.extend((fused > 0).sum(axis=1))
+        bm25f_positive.extend((field_scores > 0).sum(axis=1))
 
     results = {}
-    for name, ranks in (("bm25_tfidf_fusion", fusion_ranks), ("bm25f_positive_idf", bm25f_ranks)):
+    for name, ranks, positive in (("bm25_tfidf_fusion", fusion_ranks, fusion_positive),
+                                  ("bm25f_positive_idf", bm25f_ranks, bm25f_positive)):
         ranks = np.asarray(ranks)
         assert len(ranks) == n and np.all((1 <= ranks) & (ranks <= n))
         results[name] = {
             "hit1_count": int((ranks == 1).sum()), "hit10_count": int((ranks <= 10).sum()),
             "hit1": float((ranks == 1).mean()), "hit10": float((ranks <= 10).mean()),
-            "map": float((1 / ranks).mean()),
+            **single_gold_metrics(ranks, positive),
         }
     write_json(RESULTS / "results_50.json", {
         "dataset": "Dqdung205/medical-vietnamese-qa",

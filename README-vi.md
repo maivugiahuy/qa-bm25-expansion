@@ -34,6 +34,8 @@ Khi xây chỉ mục, với mỗi đoạn trả lời cần tìm, hệ thống d
 
 BM25F cao hơn cách cộng điểm trên cả hai tập. Chênh lệch MAP là **0,37 điểm phần trăm** trên ViHealthQA và **5,88 điểm phần trăm** trên Medical Vietnamese QA. Các số liệu là kết quả của những phép chia đã nêu.
 
+Trên **113 truy vấn Test Cranfield**, BM25 với IDF dương chỉ dùng tài liệu gốc đạt MAP **28,99%**, BM25 kết hợp TF-IDF đạt **30,99%**, và BM25F đạt **22,98%**. Các tệp kết quả lưu thêm MAP@10, Precision, Recall và F1. [Kết quả Cranfield](results/cranfield_results.json)
+
 Trên ViHealthQA Test, BM25F xây chỉ mục trong RAM mất **8,15 giây** trên CPU i7-1195G7. Khi chỉ mục sẵn sàng, phép đo 100 câu hỏi thô cho **p50 0,90 ms** và **p95 2,48 ms**, gồm tách từ, tính điểm và lấy top 10. Thời gian xây chỉ mục và thời gian truy vấn được đo ở hai lần chạy.
 
 ## Chạy lại
@@ -45,6 +47,7 @@ Sau khi clone repo, chuẩn bị các tài nguyên cục bộ theo cấu trúc s
 - Đặt `VnCoreNLP-1.2.jar` và thư mục mô hình tách từ `models/` của VnCoreNLP vào `models/VnCoreNLP/`.
 - Đặt ba tệp `train.csv`, `val.csv` và `test.csv` vào `data/ViHealthQA/`. [Tải ViHealthQA](https://huggingface.co/datasets/tarudesu/ViHealthQA)
 - Đặt `medical-vietnamese-Q&A.jsonl` vào `data/medical-vietnamese-qa/`. Script đánh giá sẽ tạo hai tệp chia Train và Test. [Tải Medical Vietnamese QA](https://huggingface.co/datasets/Dqdung205/medical-vietnamese-qa)
+- Giải nén `cran.all.1400`, `cran.qry` và `cranqrel` vào `data/Cranfield/`. [Tải Cranfield](https://ir.dcs.gla.ac.uk/resources/test_collections/cran/)
 
 Chạy các lệnh sau từ thư mục gốc.
 
@@ -54,6 +57,7 @@ python -m scripts.evaluate_bm25_experiments
 python -m scripts.evaluate_bm25_expansion
 python -m scripts.evaluate_bm25_fields --idf-check
 python -m scripts.evaluate_medical_qa_expansion
+python -m scripts.evaluate_cranfield
 python -m scripts.benchmark_bm25f_latency --split test
 ```
 
@@ -78,6 +82,8 @@ Dữ liệu và kết quả chính có tại các đường dẫn sau.
 | [evaluate_bm25_fields.py](scripts/evaluate_bm25_fields.py) | Triển khai **BM25F với trường câu hỏi tham khảo**. Tham số `--idf-check` chạy cấu hình IDF dương và các đối chứng trên ViHealthQA. |
 | [evaluate_medical_qa_expansion.py](scripts/evaluate_medical_qa_expansion.py) | Chia Medical Vietnamese QA thành 50% Train và 50% Test, rồi đánh giá hai phương pháp với cấu hình đã chọn trên ViHealthQA. |
 | [benchmark_bm25f_latency.py](scripts/benchmark_bm25f_latency.py) | Đo thời gian xây chỉ mục và độ trễ từ câu hỏi thô tới top 10, gồm tách từ, tính điểm và chọn kết quả. |
+| [evaluate_cranfield.py](scripts/evaluate_cranfield.py) | Đánh giá BM25 trên 225 truy vấn và so sánh hai cấu hình mở rộng trên 113 truy vấn Test. |
+| [retrieval_metrics.py](scripts/retrieval_metrics.py) | Tính MAP, MAP@10, Precision, Recall và F1 cho dữ liệu một hoặc nhiều đáp án. |
 
 Cả hai phương pháp đều dùng TF-IDF để tìm các đoạn Train tương tự khi xây chỉ mục. Khi truy vấn, cách cộng điểm tính thêm cosine với các câu hỏi tham khảo, còn BM25F chấm đoạn gốc và câu hỏi tham khảo theo trọng số của từng trường.
 

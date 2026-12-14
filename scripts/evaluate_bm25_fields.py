@@ -11,7 +11,8 @@ from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.preprocessing import normalize
 from scripts.evaluate_bm25_expansion import canonical
 from scripts.evaluate_bm25_experiments import Features, feature_terms, load_corpus
-from scripts.evaluate_bm25_test import RESULTS, ROOT, segment
+from scripts.evaluate_bm25_test import RESULTS, ROOT, read_split, segment
+from scripts.retrieval_metrics import single_gold_metrics
 
 
 def read(name):
@@ -132,6 +133,9 @@ def main():
         lo, hi = np.quantile(sizes, [1/3, 2/3])
         bins = [sizes <= lo, (sizes > lo) & (sizes <= hi), sizes > hi]
         results = []
+        examples = {}
+        trace = {}
+        example_row = next((i for i, row in enumerate(read_split(split)) if row["id"] == "437"), None)
         norm = length_norm(d, 1)
         base = postings(norm, d)
         sample = np.random.default_rng(419).choice(n, 120, replace=False)
@@ -142,12 +146,35 @@ def main():
         def measure(name, param, weights, extra=None, retained=None):
             scores = (q @ weights).toarray()
             if extra is not None:
-                scores = .65 * scale_scores(scores) + .35 * scale_scores((qv.transform(raw_queries) @ extra).toarray())
+                lexical = scale_scores(scores)
+                reference = scale_scores((qv.transform(raw_queries) @ extra).toarray())
+                scores = .65 * lexical + .35 * reference
+                if idf_check and split == "test" and example_row is not None:
+                    trace["fusion"] = {
+                        "bm25_normalized": float(lexical[example_row, example_row]),
+                        "tfidf_normalized": float(reference[example_row, example_row]),
+                        "total": float(scores[example_row, example_row]),
+                    }
             order = np.argsort(-scores, axis=1, kind="stable")
             ranks = (order == np.arange(n)[:, None]).argmax(axis=1) + 1
             row = dict(method=name, param=param, map=float(np.mean(1/ranks)),
                        hit1=float(np.mean(ranks==1)), hit10=float(np.mean(ranks<=10)),
                        length_map=[float(np.mean(1/ranks[b])) for b in bins])
+            row.update(single_gold_metrics(ranks, (scores > 0).sum(axis=1)))
+            if idf_check and split == "test" and name in ("positive_baseline", "positive_bm25f", "train_fusion"):
+                examples[name] = (ranks, order[:, 0])
+                if name == "positive_bm25f" and example_row is not None:
+                    trace["bm25f_total"] = float(scores[example_row, example_row])
+                    trace["term_postings"] = {}
+                    for token in dict.fromkeys(qt[example_row]):
+                        column = vocab.vocabulary_.get(token)
+                        entries = weights.getrow(column) if column is not None else None
+                        if entries is not None and entries.nnz:
+                            trace["term_postings"][token] = {
+                                "df": entries.nnz,
+                                "gold_score": float(entries[0, example_row]),
+                                "examples": list(zip(entries.indices[:3].tolist(), entries.data[:3].tolist())),
+                            }
             if retained is not None:
                 row["retained"] = retained
             if split == "test":
@@ -198,6 +225,32 @@ def main():
             report[split] = dict(rows=n,runs=results)
             report["dev_selected"] = selected
             write_json(RESULTS / "bm25_fields_idf_check.json", report)
+            if split == "test" and example_row is not None:
+                raw_rows = read_split(split)
+                old, _ = examples["positive_baseline"]
+                new, _ = examples["positive_bm25f"]
+                better = np.flatnonzero((old > 1) & (new == 1))
+                worse = np.flatnonzero((old == 1) & (new > 1))
+                best_cases = sorted(better, key=lambda i: (-old[i], i))[:8]
+                worst_cases = sorted(worse, key=lambda i: (-new[i], i))[:8]
+                trace["segmented"] = corpus.words[n + example_row]
+                trace["terms"] = qt[example_row]
+                for item in trace["term_postings"].values():
+                    item["examples"] = [[raw_rows[i]["id"], score] for i, score in item["examples"]]
+                rows = []
+                for i in dict.fromkeys([example_row, *best_cases, *worst_cases]):
+                    rows.append({
+                        "id": raw_rows[i]["id"], "question": raw_queries[i],
+                        "answer_excerpt": docs[i][:230],
+                        "train_references": [{"question": tq[j], "answer_excerpt": ta[j][:230]}
+                                             for j in neighbors[i, :2]],
+                        "rank": {name: int(ranks[i]) for name, (ranks, _) in examples.items()},
+                        "bm25f_top1_id": raw_rows[examples["positive_bm25f"][1][i]]["id"],
+                        "bm25f_top1_excerpt": docs[examples["positive_bm25f"][1][i]][:230],
+                    })
+                archive = ROOT / "temp"
+                archive.mkdir(exist_ok=True)
+                write_json(archive / "vihealthqa_examples.json", {"trace_437": trace, "examples": rows})
             continue
         gv = encode(flat, tokenizer, model)
         dv = encode(docs, tokenizer, model)
