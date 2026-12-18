@@ -59,6 +59,7 @@ python -m scripts.evaluate_bm25_fields --idf-check
 python -m scripts.evaluate_medical_qa_expansion
 python -m scripts.evaluate_cranfield
 python -m scripts.benchmark_bm25f_latency --split test
+python -m scripts.significance_tests
 ```
 
 Dữ liệu và kết quả chính có tại các đường dẫn sau.
@@ -84,6 +85,7 @@ Dữ liệu và kết quả chính có tại các đường dẫn sau.
 | [benchmark_bm25f_latency.py](scripts/benchmark_bm25f_latency.py) | Đo thời gian xây chỉ mục và độ trễ từ câu hỏi thô tới top 10, gồm tách từ, tính điểm và chọn kết quả. |
 | [evaluate_cranfield.py](scripts/evaluate_cranfield.py) | Đánh giá BM25 trên 225 truy vấn và so sánh hai cấu hình mở rộng trên 113 truy vấn Test. |
 | [retrieval_metrics.py](scripts/retrieval_metrics.py) | Tính MAP, MAP@10, Precision, Recall và F1 cho dữ liệu một hoặc nhiều đáp án. |
+| [significance_tests.py](scripts/significance_tests.py) | Kiểm định ý nghĩa thống kê theo cặp (randomization test, t-test, bootstrap CI, McNemar) cho các so sánh chính trên ba tập. |
 
 Cả hai phương pháp đều dùng TF-IDF để tìm các đoạn Train tương tự khi xây chỉ mục. Khi truy vấn, cách cộng điểm tính thêm cosine với các câu hỏi tham khảo, còn BM25F chấm đoạn gốc và câu hỏi tham khảo theo trọng số của từng trường.
 

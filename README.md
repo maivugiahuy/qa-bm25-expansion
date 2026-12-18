@@ -54,6 +54,7 @@ python -m scripts.evaluate_bm25_fields --idf-check
 python -m scripts.evaluate_medical_qa_expansion
 python -m scripts.evaluate_cranfield
 python -m scripts.benchmark_bm25f_latency --split test
+python -m scripts.significance_tests
 ```
 
 ## Source files
@@ -69,6 +70,7 @@ python -m scripts.benchmark_bm25f_latency --split test
 | [benchmark_bm25f_latency.py](scripts/benchmark_bm25f_latency.py) | Measures index build time and end-to-end query latency, including word segmentation, scoring, and top-10 selection. |
 | [evaluate_cranfield.py](scripts/evaluate_cranfield.py) | Evaluates the BM25 control on all 225 queries and compares the two expansion methods on 113 held-out queries. |
 | [retrieval_metrics.py](scripts/retrieval_metrics.py) | Computes MAP, MAP@10, precision, recall, and F1 for data with one or more relevant answers per query. |
+| [significance_tests.py](scripts/significance_tests.py) | Paired significance tests (randomization test, t-test, bootstrap CI, McNemar) for the main comparisons on all three datasets. |
 
 Both methods use TF-IDF to find similar training answers during indexing. At query time, score fusion also computes cosine similarity with the reference questions, while BM25F scores the original passage and the reference questions as weighted fields.
 

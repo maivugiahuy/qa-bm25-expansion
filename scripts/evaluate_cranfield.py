@@ -13,7 +13,7 @@ from sklearn.preprocessing import normalize
 
 from scripts.evaluate_bm25_fields import length_norm, postings, read, scale_scores, write_json
 from scripts.evaluate_bm25_test import RESULTS, ROOT
-from scripts.retrieval_metrics import ranked_metrics
+from scripts.retrieval_metrics import per_query_ranked, ranked_metrics
 
 
 def records(path):
@@ -110,6 +110,14 @@ def main():
         },
     }
     write_json(RESULTS / "cranfield_results.json", report)
+    write_json(RESULTS / "cranfield_test_per_query.json", {
+        "test_query_ids": (test + 1).tolist(),
+        "per_query": {
+            "bm25_positive": per_query_ranked(relevance[test], plain[test]),
+            "bm25_tfidf_fusion": per_query_ranked(relevance[test], fusion),
+            "bm25f_positive_idf": per_query_ranked(relevance[test], bm25f),
+        },
+    })
     print(report["full_bm25_positive"])
     for name, values in report["held_out"].items():
         print(name, values)

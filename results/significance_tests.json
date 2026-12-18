@@ -1,0 +1,468 @@
+{
+  "protocol": "Paired two-sided randomization (sign-flip) test, 100000 permutations; paired t-test; percentile bootstrap 95% CI of the mean difference, 10000 resamples; exact McNemar test for Hit@1 and Hit@10; Holm correction over all rows. Per-query values: reciprocal rank (single gold) or average precision (Cranfield).",
+  "seed": 419,
+  "comparisons": [
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_tfidf_fusion",
+      "metric": "MAP",
+      "mean_a": 0.591814486817134,
+      "mean_b": 0.5881386970515865,
+      "diff": 0.0036757897655473235,
+      "ci95": [
+        -0.007006992917221503,
+        0.01439460525599846
+      ],
+      "randomization_p": 0.4963450365496345,
+      "t_test_p": 0.49523734981288303,
+      "better": 518,
+      "worse": 489,
+      "tied": 1006,
+      "hit1_mcnemar": {
+        "wins": 131,
+        "losses": 122,
+        "p": 0.6150831119049541
+      },
+      "hit10_mcnemar": {
+        "wins": 81,
+        "losses": 72,
+        "p": 0.5179210307990438
+      },
+      "holm_p": 0.4963450365496345
+    },
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_positive_idf",
+      "metric": "MAP",
+      "mean_a": 0.591814486817134,
+      "mean_b": 0.5639295030376159,
+      "diff": 0.027884983779517997,
+      "ci95": [
+        0.017553374493717758,
+        0.03838554964565808
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 1.85380386984604e-07,
+      "better": 669,
+      "worse": 341,
+      "tied": 1003,
+      "hit1_mcnemar": {
+        "wins": 135,
+        "losses": 88,
+        "p": 0.0019994745568618403
+      },
+      "hit10_mcnemar": {
+        "wins": 137,
+        "losses": 47,
+        "p": 2.110902575749304e-11
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.591814486817134,
+      "mean_b": 0.5658428095787765,
+      "diff": 0.02597167723835737,
+      "ci95": [
+        0.015340760029315215,
+        0.036573458320170754
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 1.348923363101118e-06,
+      "better": 667,
+      "worse": 346,
+      "tied": 1000,
+      "hit1_mcnemar": {
+        "wins": 133,
+        "losses": 93,
+        "p": 0.009328368045545963
+      },
+      "hit10_mcnemar": {
+        "wins": 130,
+        "losses": 47,
+        "p": 3.3814103534424144e-10
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_positive_idf",
+      "metric": "MAP",
+      "mean_a": 0.5881386970515865,
+      "mean_b": 0.5639295030376159,
+      "diff": 0.024209194013970675,
+      "ci95": [
+        0.016226005959573846,
+        0.03204515761381967
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 3.0676821830826136e-09,
+      "better": 747,
+      "worse": 227,
+      "tied": 1039,
+      "hit1_mcnemar": {
+        "wins": 108,
+        "losses": 70,
+        "p": 0.005401032973247592
+      },
+      "hit10_mcnemar": {
+        "wins": 98,
+        "losses": 17,
+        "p": 5.056827098324028e-15
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.5881386970515865,
+      "mean_b": 0.5658428095787765,
+      "diff": 0.022295887472810045,
+      "ci95": [
+        0.014436501857275255,
+        0.030321188870241475
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 4.151427331541612e-08,
+      "better": 731,
+      "worse": 233,
+      "tied": 1049,
+      "hit1_mcnemar": {
+        "wins": 101,
+        "losses": 70,
+        "p": 0.021506542463250372
+      },
+      "hit10_mcnemar": {
+        "wins": 94,
+        "losses": 20,
+        "p": 1.1680094670975612e-12
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "ViHealthQA",
+      "a": "bm25_positive_idf",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.5639295030376159,
+      "mean_b": 0.5658428095787765,
+      "diff": -0.00191330654116063,
+      "ci95": [
+        -0.00494820600560463,
+        0.0010545818931691005
+      ],
+      "randomization_p": 0.2079279207207928,
+      "t_test_p": 0.20378033321028693,
+      "better": 276,
+      "worse": 353,
+      "tied": 1384,
+      "hit1_mcnemar": {
+        "wins": 11,
+        "losses": 18,
+        "p": 0.26493089646101
+      },
+      "hit10_mcnemar": {
+        "wins": 2,
+        "losses": 9,
+        "p": 0.0654296875
+      },
+      "holm_p": 0.4158558414415856
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_tfidf_fusion",
+      "metric": "MAP",
+      "mean_a": 0.553046613096627,
+      "mean_b": 0.4942842913602643,
+      "diff": 0.058762321736362595,
+      "ci95": [
+        0.05084418779269553,
+        0.06671128922635827
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 9.50673044815143e-47,
+      "better": 2782,
+      "worse": 1506,
+      "tied": 2509,
+      "hit1_mcnemar": {
+        "wins": 835,
+        "losses": 480,
+        "p": 9.057410950590169e-23
+      },
+      "hit10_mcnemar": {
+        "wins": 793,
+        "losses": 347,
+        "p": 1.0921669711575805e-40
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_positive_idf",
+      "metric": "MAP",
+      "mean_a": 0.553046613096627,
+      "mean_b": 0.4851514501095341,
+      "diff": 0.06789516298709276,
+      "ci95": [
+        0.059374303558765815,
+        0.07659278380723106
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 8.699554373475603e-54,
+      "better": 3016,
+      "worse": 1372,
+      "tied": 2409,
+      "hit1_mcnemar": {
+        "wins": 873,
+        "losses": 532,
+        "p": 7.83980114951567e-20
+      },
+      "hit10_mcnemar": {
+        "wins": 993,
+        "losses": 344,
+        "p": 3.133414798827468e-73
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.553046613096627,
+      "mean_b": 0.44787229426119995,
+      "diff": 0.10517431883542697,
+      "ci95": [
+        0.09662048976867293,
+        0.11386949160786733
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 1.4164097937338522e-119,
+      "better": 3384,
+      "worse": 1179,
+      "tied": 2234,
+      "hit1_mcnemar": {
+        "wins": 1036,
+        "losses": 444,
+        "p": 1.0227214647116804e-54
+      },
+      "hit10_mcnemar": {
+        "wins": 1186,
+        "losses": 283,
+        "p": 1.829913548734737e-131
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_positive_idf",
+      "metric": "MAP",
+      "mean_a": 0.4942842913602643,
+      "mean_b": 0.4851514501095341,
+      "diff": 0.009132841250730175,
+      "ci95": [
+        0.004168903035556375,
+        0.014075141696429132
+      ],
+      "randomization_p": 0.00043999560004399956,
+      "t_test_p": 0.0003139864378449897,
+      "better": 2631,
+      "worse": 1337,
+      "tied": 2829,
+      "hit1_mcnemar": {
+        "wins": 310,
+        "losses": 324,
+        "p": 0.6056825874537756
+      },
+      "hit10_mcnemar": {
+        "wins": 365,
+        "losses": 162,
+        "p": 5.026194817686073e-19
+      },
+      "holm_p": 0.0021999780002199976
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.4942842913602643,
+      "mean_b": 0.44787229426119995,
+      "diff": 0.04641199709906437,
+      "ci95": [
+        0.042171750565332525,
+        0.05050378502528522
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 5.1600381430655756e-98,
+      "better": 3517,
+      "worse": 468,
+      "tied": 2812,
+      "hit1_mcnemar": {
+        "wins": 366,
+        "losses": 129,
+        "p": 2.6197558986584614e-27
+      },
+      "hit10_mcnemar": {
+        "wins": 496,
+        "losses": 39,
+        "p": 5.8225000487403074e-102
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Medical QA",
+      "a": "bm25_positive_idf",
+      "b": "bm25_classic_idf",
+      "metric": "MAP",
+      "mean_a": 0.4851514501095341,
+      "mean_b": 0.44787229426119995,
+      "diff": 0.037279155848334196,
+      "ci95": [
+        0.03316362520679006,
+        0.04144080964505535
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 3.563393827532473e-68,
+      "better": 2988,
+      "worse": 919,
+      "tied": 2890,
+      "hit1_mcnemar": {
+        "wins": 361,
+        "losses": 110,
+        "p": 3.086166983727161e-32
+      },
+      "hit10_mcnemar": {
+        "wins": 349,
+        "losses": 95,
+        "p": 3.569394102341237e-35
+      },
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_positive",
+      "metric": "MAP",
+      "mean_a": 0.30988858198370967,
+      "mean_b": 0.289859126899881,
+      "diff": 0.02002945508382863,
+      "ci95": [
+        0.00681447439663532,
+        0.03409296915955366
+      ],
+      "randomization_p": 0.0038499615003849963,
+      "t_test_p": 0.00439023403603715,
+      "better": 66,
+      "worse": 44,
+      "tied": 3,
+      "holm_p": 0.015399846001539985
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25_positive",
+      "metric": "P@10",
+      "mean_a": 0.24601769911504426,
+      "mean_b": 0.23185840707964606,
+      "diff": 0.014159292035398232,
+      "ci95": [
+        2.4562456297016737e-18,
+        0.028318584070796456
+      ],
+      "randomization_p": 0.06653933460665393,
+      "t_test_p": 0.05192736518858422,
+      "better": 26,
+      "worse": 16,
+      "tied": 71,
+      "holm_p": 0.19961800381996178
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_positive",
+      "metric": "MAP",
+      "mean_a": 0.2297669172031407,
+      "mean_b": 0.289859126899881,
+      "diff": -0.06009220969674031,
+      "ci95": [
+        -0.08200618221063663,
+        -0.03928890765108819
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 3.2564038747959654e-07,
+      "better": 26,
+      "worse": 85,
+      "tied": 2,
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25f_positive_idf",
+      "b": "bm25_positive",
+      "metric": "P@10",
+      "mean_a": 0.17964601769911506,
+      "mean_b": 0.23185840707964606,
+      "diff": -0.05221238938053098,
+      "ci95": [
+        -0.07345132743362832,
+        -0.030973451327433628
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 5.088678026266078e-06,
+      "better": 13,
+      "worse": 50,
+      "tied": 50,
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25f_positive_idf",
+      "metric": "MAP",
+      "mean_a": 0.30988858198370967,
+      "mean_b": 0.2297669172031407,
+      "diff": 0.08012166478056894,
+      "ci95": [
+        0.056786435411449385,
+        0.10509576356867681
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 3.5093959200919088e-09,
+      "better": 89,
+      "worse": 22,
+      "tied": 2,
+      "holm_p": 0.00017999820001799984
+    },
+    {
+      "dataset": "Cranfield",
+      "a": "bm25_tfidf_fusion",
+      "b": "bm25f_positive_idf",
+      "metric": "P@10",
+      "mean_a": 0.24601769911504426,
+      "mean_b": 0.17964601769911506,
+      "diff": 0.06637168141592921,
+      "ci95": [
+        0.0415929203539823,
+        0.09115044247787611
+      ],
+      "randomization_p": 9.99990000099999e-06,
+      "t_test_p": 7.700918025596182e-07,
+      "better": 51,
+      "worse": 11,
+      "tied": 51,
+      "holm_p": 0.00017999820001799984
+    }
+  ]
+}

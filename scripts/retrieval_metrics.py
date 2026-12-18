@@ -23,12 +23,23 @@ def single_gold_metrics(ranks, positive_counts, cutoff=10):
     }
 
 
-def ranked_metrics(relevance, scores, cutoff=10):
+def ranked_found(relevance, scores):
     order = np.argsort(-scores, axis=1, kind="stable")
     found = np.take_along_axis(relevance, order, axis=1)
-    counts = relevance.sum(axis=1)
     precision_by_rank = np.cumsum(found, axis=1) / np.arange(1, found.shape[1] + 1)
-    ap_terms = precision_by_rank * found
+    return found, precision_by_rank * found
+
+
+def per_query_ranked(relevance, scores, cutoff=10):
+    found, ap_terms = ranked_found(relevance, scores)
+    counts = np.maximum(relevance.sum(axis=1), 1)
+    return {"ap": (ap_terms.sum(axis=1) / counts).tolist(),
+            "p_at_10": (found[:, :cutoff].sum(axis=1) / cutoff).tolist()}
+
+
+def ranked_metrics(relevance, scores, cutoff=10):
+    found, ap_terms = ranked_found(relevance, scores)
+    counts = relevance.sum(axis=1)
     positive = (scores > 0).sum(axis=1)
     return {
         "map": float(np.mean(ap_terms.sum(axis=1) / np.maximum(counts, 1))),

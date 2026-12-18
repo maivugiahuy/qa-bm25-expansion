@@ -1,4 +1,4 @@
-"""Compare the two ViHealthQA expansion configurations on a new 50/50 split."""
+"""Compare BM25 and the two ViHealthQA expansion configurations on a new 50/50 split."""
 import json
 import unicodedata
 from itertools import chain
@@ -19,6 +19,7 @@ from scripts.retrieval_metrics import single_gold_metrics
 DATA = ROOT / "data" / "medical-vietnamese-qa"
 SEED = 419
 BATCH = 128
+METHODS = ("bm25_classic_idf", "bm25_positive_idf", "bm25_tfidf_fusion", "bm25f_positive_idf")
 
 
 def split_rows(rows):
@@ -94,6 +95,8 @@ def main():
              for text, tokens in zip(texts, words, strict=True)]
     base = BM25Index(Corpus(test, words[:2*n]), stop, features)
     base_weights = base.weights(.9, 1)
+    base_documents = base.documents.tocsr()
+    positive_weights = postings(length_norm(base_documents, 1), base_documents, positive_idf=True)
     print("Segmentation and baseline index complete", flush=True)
 
     av = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
@@ -124,23 +127,26 @@ def main():
     bm25f_queries = vocabulary.transform(terms[n:2*n])
     print("Both expanded indexes ready", flush=True)
 
-    fusion_ranks, bm25f_ranks = [], []
-    fusion_positive, bm25f_positive = [], []
+    ranks_by_method = {name: [] for name in METHODS}
+    positive_by_method = {name: [] for name in METHODS}
+
+    def record(name, scores, start):
+        ranks_by_method[name].extend(gold_ranks(scores, start))
+        positive_by_method[name].extend((scores > 0).sum(axis=1))
+
     for start in range(0, n, BATCH):
         block = slice(start, start + BATCH)
         scores = (base.queries[block] @ base_weights).toarray()
+        record("bm25_classic_idf", scores, start)
+        record("bm25_positive_idf", (base.queries[block] @ positive_weights).toarray(), start)
         extra = (fusion_queries[block] @ fusion_index).toarray()
         fused = (1 - fusion_weight) * scale_scores(scores) + fusion_weight * scale_scores(extra)
-        fusion_ranks.extend(gold_ranks(fused, start))
-        field_scores = (bm25f_queries[block] @ bm25f_index).toarray()
-        bm25f_ranks.extend(gold_ranks(field_scores, start))
-        fusion_positive.extend((fused > 0).sum(axis=1))
-        bm25f_positive.extend((field_scores > 0).sum(axis=1))
+        record("bm25_tfidf_fusion", fused, start)
+        record("bm25f_positive_idf", (bm25f_queries[block] @ bm25f_index).toarray(), start)
 
     results = {}
-    for name, ranks, positive in (("bm25_tfidf_fusion", fusion_ranks, fusion_positive),
-                                  ("bm25f_positive_idf", bm25f_ranks, bm25f_positive)):
-        ranks = np.asarray(ranks)
+    for name in METHODS:
+        ranks, positive = np.asarray(ranks_by_method[name]), positive_by_method[name]
         assert len(ranks) == n and np.all((1 <= ranks) & (ranks <= n))
         results[name] = {
             "hit1_count": int((ranks == 1).sum()), "hit10_count": int((ranks <= 10).sum()),
@@ -158,6 +164,10 @@ def main():
                        "fusion_tfidf_weight": fusion_weight, "bm25f_field_weight": field_weight,
                        "bm25f_field_b": field_b},
         "results": results,
+    })
+    write_json(RESULTS / "medical_qa_test_ranks.json", {
+        "dataset": "Dqdung205/medical-vietnamese-qa", "seed": SEED, "test": n,
+        "ranks": {name: np.asarray(ranks).tolist() for name, ranks in ranks_by_method.items()},
     })
     print(json.dumps(results, indent=2), flush=True)
 
